@@ -17,7 +17,118 @@
 </main><script>
   
 
+
+
 const titles = [
+  ['Dnevnik Pauline P.','Hrvatski film','Obiteljski'],
+  ['Koko i duhovi','Hrvatski film','Avantura'],
+  ['Šegrt Hlapić','Hrvatski film','Avantura'],
+  ['Tko pjeva zlo ne misli','Hrvatski film','Komedija'],
+  ['Čudesna šuma','Hrvatski film','Animirani'],
+  ['Ljubav ili smrt','Hrvatski film','Avantura'],
+  ['Bitange i princeze','Hrvatska serija','Komedija'],
+  ['Crno-bijeli svijet','Hrvatska serija','Drama'],
+  ['Kumovi','Hrvatska serija','Komedija'],
+  ['Novine','Hrvatska serija','Drama'],
+  ['Čista ljubav','Hrvatska serija','Drama'],
+  ['Big Buck Bunny','Animirani','Animirani'],
+  ['Sintel','Avantura','Animirani']
+];
+
+let filter = 'Sve';
+const grid = document.querySelector('#grid');
+
+const details = document.createElement('section');
+details.className = 'section notice';
+details.hidden = true;
+grid.parentElement.after(details);
+
+function draw() {
+  const q = document.querySelector('#q').value.toLowerCase();
+  grid.innerHTML = '';
+
+  const results = titles.filter(t =>
+    (filter === 'Sve' || t.includes(filter)) &&
+    t.join(' ').toLowerCase().includes(q)
+  );
+
+  results.forEach(t => {
+    const c = document.createElement('article');
+    c.className = 'movie';
+
+    const p = document.createElement('div');
+    p.className = 'poster';
+    p.textContent = t[0];
+
+    const d = document.createElement('div');
+
+    const name = document.createElement('b');
+    name.textContent = t[0];
+
+    const category = document.createElement('p');
+    category.className = 'muted';
+    category.textContent = t[1] + ' • ' + t[2];
+
+    const button = document.createElement('button');
+    button.textContent = 'Otvori film';
+    button.addEventListener('click', () => openMovie(t));
+
+    d.append(name, category, button);
+    c.append(p, d);
+    grid.append(c);
+  });
+}
+
+function openMovie(t) {
+  details.hidden = false;
+  details.innerHTML = '';
+
+  const title = document.createElement('h2');
+  title.textContent = t[0];
+
+  const category = document.createElement('p');
+  category.textContent = t[1] + ' • ' + t[2];
+
+  const description = document.createElement('p');
+  description.textContent =
+    'Informacije o naslovu ' + t[0] +
+    '. Opis i mogućnosti gledanja bit će dodani kada budu dostupni.';
+
+  details.append(title, category, description);
+
+  const links = {
+    'Big Buck Bunny': 'https://peach.blender.org/',
+    'Sintel': 'https://www.sintel.org/'
+  };
+
+  if (links[t[0]]) {
+    const link = document.createElement('a');
+    link.href = links[t[0]];
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Otvori službenu stranicu';
+    details.append(link);
+  } else {
+    const note = document.createElement('p');
+    note.textContent =
+      'Legalna poveznica za gledanje još nije dostupna.';
+    details.append(note);
+  }
+
+  details.scrollIntoView({ behavior: 'smooth' });
+}
+
+document.querySelector('#q').addEventListener('input', draw);
+
+document.querySelectorAll('[data-filter]').forEach(button => {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    draw();
+  });
+});
+
+draw();
+  
   
   
   scrips

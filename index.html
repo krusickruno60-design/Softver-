@@ -16,11 +16,71 @@
 <footer>CINEVERSE • Početna demonstracijska verzija</footer>
 </main><script>
   
+JavaScript
 
+const titles = [
+  ['Dnevnik Pauline P.','Hrvatski film','Obiteljski'],
+  ['Koko i duhovi','Hrvatski film','Avantura'],
+  ['Šegrt Hlapić','Hrvatski film','Avantura'],
+  ['Tko pjeva zlo ne misli','Hrvatski film','Komedija'],
+  ['Čudesna šuma','Hrvatski film','Animirani'],
+  ['Ljubav ili smrt','Hrvatski film','Avantura'],
+  ['Bitange i princeze','Hrvatska serija','Komedija'],
+  ['Crno-bijeli svijet','Hrvatska serija','Drama'],
+  ['Kumovi','Hrvatska serija','Komedija'],
+  ['Novine','Hrvatska serija','Drama'],
+  ['Čista ljubav','Hrvatska serija','Drama'],
+  ['Big Buck Bunny','Animirani','Animirani'],
+  ['Sintel','Avantura','Animirani']
+];
 
+let filter = 'Sve';
+const grid = document.getElementById('grid');
+const search = document.getElementById('q');
 
+function draw() {
+  grid.innerHTML = '';
 
-  
+  const q = search.value.toLowerCase().trim();
+
+  const results = titles.filter(t => {
+    const matchesCategory =
+      filter === 'Sve' || t.includes(filter);
+    const matchesSearch =
+      t.join(' ').toLowerCase().includes(q);
+    return matchesCategory && matchesSearch;
+  });
+
+  if (results.length === 0) {
+    grid.innerHTML = '<p>Nema pronađenih filmova.</p>';
+    return;
+  }
+
+  results.forEach(t => {
+    const card = document.createElement('article');
+    card.className = 'movie';
+
+    card.innerHTML = `
+      <div class="poster">${t[0]}</div>
+      <div>
+        <b>${t[0]}</b>
+        <p class="muted">${t[1]} • ${t[2]}</p>
+      </div>
+    `;
+
+    grid.appendChild(card);
+  });
+}
+
+search.addEventListener('input', draw);
+
+document.querySelectorAll('[data-filter]').forEach(button => {
+  button.addEventListener('click', () => {
+    filter = button.dataset.filter;
+    draw();
+  });
+});
+
 draw();
   
  </script>

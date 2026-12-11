@@ -1,1 +1,42 @@
 
+
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CINEVERSE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b16;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#171b30}
+h1{color:#ffcc45;font-size:34px}
+main{padding:16px;max-width:1000px;margin:auto}
+input{width:100%;padding:14px;border:0;border-radius:10px;background:#252940;color:white;font-size:16px}
+#categories{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+button{border:0;border-radius:9px;padding:11px;background:#ffcc45;color:#111;font-weight:bold}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
+.movie{background:#191d32;border-radius:12px;padding-bottom:12px;overflow:hidden}
+.poster{height:140px;background:#303858;display:grid;place-items:center;font-size:45px}
+.movie h3,.movie p{margin:10px}
+.movie p{color:#aaa;font-size:13px}
+#detail{display:none;background:#191d32;padding:15px;margin-top:20px;border-radius:12px}
+#detail iframe{width:100%;aspect-ratio:16/9;border:0}
+footer{text-align:center;padding:25px;color:#888}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 CINEVERSE</h1>
+<p>Filmovi i serije na jednom mjestu</p>
+</header>
+<main>
+<h2>Pronađi film ili seriju</h2>
+<input id="search" placeholder="Pretraži...">
+<div id="categories"></div>
+<div id="grid"></div>
+<div id="detail"></div>
+</main>
+<footer>CINEVERSE © 2026</footer>
+</body>
+</html>

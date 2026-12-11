@@ -1,5 +1,98 @@
 
+const grid=document.getElementById("grid");
+const search=document.getElementById("q");
+const detail=document.getElementById("detail");
 
+function showMovie(t){
+detail.style.display="block";
+detail.innerHTML="";
+
+const title=document.createElement("h2");
+title.textContent=t[0];
+detail.appendChild(title);
+
+const category=document.createElement("p");
+category.textContent=t[1]+" • "+t[2];
+detail.appendChild(category);
+
+if(t[3]){
+const video=document.createElement("iframe");
+video.src="https://www.youtube-nocookie.com/embed/"+t[3];
+video.title=t[0];
+video.allow="autoplay; encrypted-media; picture-in-picture";
+video.allowFullscreen=true;
+detail.appendChild(video);
+
+const link=document.createElement("a");
+link.href="https://www.youtube.com/watch?v="+t[3];
+link.target="_blank";
+link.textContent="Otvori video na YouTubeu";
+link.style.color="#c084fc";
+detail.appendChild(link);
+}else{
+const message=document.createElement("p");
+message.textContent="Video još nije dodan.";
+detail.appendChild(message);
+}
+
+const close=document.createElement("button");
+close.textContent="Zatvori";
+close.onclick=()=>detail.style.display="none";
+detail.appendChild(close);
+
+detail.scrollIntoView({behavior:"smooth"});
+}
+
+function draw(){
+grid.innerHTML="";
+const q=search.value.toLowerCase();
+
+const results=titles.filter(t=>
+t.join(" ").toLowerCase().includes(q)
+);
+
+results.forEach(t=>{
+const card=document.createElement("article");
+card.className="movie";
+
+const poster=document.createElement("div");
+poster.className="poster";
+poster.textContent="🎬 "+t[0];
+
+const name=document.createElement("h3");
+name.textContent=t[0];
+
+const category=document.createElement("p");
+category.textContent=t[1]+" • "+t[2];
+
+const details=document.createElement("button");
+details.textContent="Detalji";
+details.onclick=()=>showMovie(t);
+
+card.append(poster,name,category,details);
+
+if(t[3]){
+const watch=document.createElement("button");
+watch.textContent="▶ Gledaj film";
+watch.style.marginLeft="5px";
+watch.onclick=()=>showMovie(t);
+card.appendChild(watch);
+}else{
+const unavailable=document.createElement("p");
+unavailable.textContent="Video nije dodan";
+card.appendChild(unavailable);
+}
+
+grid.appendChild(card);
+});
+}
+
+search.addEventListener("input",draw);
+draw();
+</script>
+</main>
+</body>
+</html>
 
 
 

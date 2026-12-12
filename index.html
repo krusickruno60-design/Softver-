@@ -1,1 +1,240 @@
 
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>CINEVERSE 3.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b16;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#11182a;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:bold;color:#ffca45}
+.hero{padding:35px 20px;background:linear-gradient(90deg,#10182c,#394c70);min-height:190px}
+.hero h1{font-size:30px;margin:0 0 10px}
+.hero p{color:#d7dbea;line-height:1.5}
+nav{display:flex;gap:8px;overflow-x:auto;padding:13px;background:#11182a}
+button{border:0;border-radius:8px;padding:11px 15px;background:#29334f;color:white;font-weight:bold;cursor:pointer}
+button.active,button:hover{background:#ffca45;color:#111}
+main{max-width:1150px;margin:auto;padding:16px}
+input{width:100%;padding:14px;background:#171d31;color:white;border:1px solid #39415d;border-radius:9px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:18px}
+.card{background:#171d31;border-radius:10px;overflow:hidden;cursor:pointer}
+.poster{width:100%;aspect-ratio:2/3;object-fit:cover;background:#252d46;display:block}
+.info{padding:10px}
+.info h3{font-size:14px;margin:0 0 7px}
+small{color:#aeb8d0}
+h2{font-size:20px;margin-top:24px}
+.detail{background:#171d31;padding:17px;border-radius:12px}
+.detailTop{display:flex;gap:18px;flex-wrap:wrap}
+.detailTop img{width:160px;max-width:45%;border-radius:10px;object-fit:cover}
+.detailText{flex:1;min-width:180px}
+.detail p{line-height:1.6;color:#d4d8e5}
+.hidden{display:none}
+.back{margin-bottom:14px}
+.message{color:#ffcf65;padding:12px 0}
+.keybox{background:#171d31;padding:12px;border-radius:10px;margin:15px 0}
+.keybox input{margin:8px 0}
+footer{text-align:center;padding:25px;color:#8992aa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🎬 CINEVERSE</div>
+<small>SVJETSKI FILMSKI KATALOG</small>
+</header>
+
+<section class="hero">
+<h1>Dobro došao u CINEVERSE</h1>
+<p>Filmovi i serije iz cijelog svijeta. Otkrij nove priče i svoje omiljene naslove.</p>
+</section>
+
+<nav>
+<button class="active" onclick="setFilter('all',this)">Sve</button>
+<button onclick="setFilter('movie',this)">Filmovi</button>
+<button onclick="setFilter('tv',this)">Serije</button>
+<button onclick="setFilter('hr',this)">Hrvatski</button>
+<button onclick="setFilter('animation',this)">Animirani</button>
+</nav>
+
+<main>
+<section id="catalog">
+<div class="keybox">
+<b>TMDB API ključ</b>
+<input id="apiKey" placeholder="Ovdje zalijepi API ključ">
+<button onclick="saveKey()">Spremi ključ</button>
+<small>Ključ je potreban za učitavanje kataloga i postera.</small>
+</div>
+
+<input id="search" placeholder="🔎 Traži filmove i serije iz cijelog svijeta...">
+<p id="status" class="message">Unesi API ključ za učitavanje kataloga.</p>
+<h2 id="heading">Popularni naslovi</h2>
+<div class="grid" id="grid"></div>
+<button id="more" onclick="loadMore()" class="hidden">Učitaj još</button>
+</section>
+
+<section id="details" class="hidden">
+<button class="back" onclick="goBack()">← Natrag</button>
+<div id="detailContent" class="detail"></div>
+</section>
+</main>
+
+<footer>
+CINEVERSE 3.0 • Filmski svijet
+<br>Podaci i slike: TMDB
+</footer>
+
+<script>
+const BASE="https://api.themoviedb.org/3";
+const IMG="https://image.tmdb.org/t/p/w500";
+let key="";
+let filter="all";
+let page=1;
+let lastQuery="";
+let currentItems=[];
+
+function saveKey(){
+key=document.getElementById("apiKey").value.trim();
+if(!key){status("Unesi API ključ.");return;}
+page=1;
+loadCatalog();
+}
+
+function status(message){
+document.getElementById("status").textContent=message;
+}
+
+function setFilter(value,button){
+filter=value;
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+page=1;
+loadCatalog();
+}
+
+async function request(path){
+const response=await fetch(BASE+path,{
+headers:{Authorization:"Bearer "+key,Accept:"application/json"}
+});
+if(!response.ok)throw new Error("Greška "+response.status);
+return response.json();
+}
+
+async function loadCatalog(){
+if(!key){status("Prvo unesi API ključ.");return;}
+const q=document.getElementById("search").value.trim();
+lastQuery=q;
+status("Učitavam naslove...");
+document.getElementById("grid").innerHTML="";
+page=1;
+await fetchPage();
+}
+
+async function fetchPage(){
+try{
+let data;
+if(document.getElementById("search").value.trim()){
+const q=encodeURIComponent(document.getElementById("search").value.trim());
+data=await request("/search/multi?query="+q+"&language=hr-HR&page="+page);
+}else if(filter==="hr"){
+data=await request("/discover/movie?with_original_language=hr&language=hr-HR&page="+page);
+}else if(filter==="animation"){
+data=await request("/discover/movie?with_genres=16&language=hr-HR&page="+page);
+}else if(filter==="movie"){
+data=await request("/movie/popular?language=hr-HR&page="+page);
+}else if(filter==="tv"){
+data=await request("/tv/popular?language=hr-HR&page="+page);
+}else{
+data=await request("/trending/all/week?language=hr-HR&page="+page);
+}
+let items=(data.results||[]).filter(x=>
+(x.media_type==="movie"||x.media_type==="tv"||x.title||x.name)&&
+x.poster_path
+);
+if(page===1)currentItems=[];
+currentItems=currentItems.concat(items);
+render(items,page===1);
+status("Prikazani rezultati: "+currentItems.length+" • Stranica "+page);
+document.getElementById("more").classList.toggle("hidden",page>=data.total_pages);
+}catch(e){
+status("Ne mogu učitati katalog. Provjeri API ključ i internetsku vezu.");
+}
+}
+
+function render(items,clear){
+const grid=document.getElementById("grid");
+if(clear)grid.innerHTML="";
+items.forEach(item=>{
+const type=item.media_type||(item.title?"movie":"tv");
+const title=item.title||item.name||"Bez naslova";
+const card=document.createElement("article");
+card.className="card";
+const img=document.createElement("img");
+img.className="poster";
+img.src=IMG+item.poster_path;
+img.alt=title;
+img.loading="lazy";
+const info=document.createElement("div");
+info.className="info";
+const h=document.createElement("h3");
+h.textContent=title;
+const small=document.createElement("small");
+small.textContent=(type==="movie"?"Film":"Serija")+" • "+(item.release_date||item.first_air_date||"");
+info.append(h,small);
+card.append(img,info);
+card.onclick=()=>openTitle(item,type);
+grid.append(card);
+});
+}
+
+async function loadMore(){
+page++;
+await fetchPage();
+}
+
+async function openTitle(item,type){
+document.getElementById("catalog").classList.add("hidden");
+document.getElementById("details").classList.remove("hidden");
+const title=item.title||item.name;
+const date=item.release_date||item.first_air_date||"";
+const path=type==="movie"||item.title?"/movie/":"/tv/";
+document.getElementById("detailContent").innerHTML="<p>Učitavam detalje...</p>";
+window.scrollTo(0,0);
+try{
+const d=await request(path+item.id+"?language=hr-HR");
+const poster=d.poster_path?IMG+d.poster_path:"";
+document.getElementById("detailContent").innerHTML=`
+<div class="detailTop">
+${poster?`<img src="${poster}" alt="">`:""}
+<div class="detailText">
+<h2>${d.title||d.name||title}</h2>
+<p><b>Vrsta:</b> ${path.includes("movie")?"Film":"Serija"}</p>
+<p><b>Godina:</b> ${date.slice(0,4)||"Nepoznato"}</p>
+<p><b>Ocjena:</b> ${d.vote_average?d.vote_average.toFixed(1)+"/10":"Nema ocjene"}</p>
+<p><b>Jezik:</b> ${d.original_language||"Nepoznato"}</p>
+</div>
+</div>
+<h3>Opis</h3>
+<p>${d.overview||"Opis nije dostupan na hrvatskom jeziku."}</p>
+<p><b>Titlovi:</b> Hrvatski titlovi nisu zajamčeni. Dostupnost ovisi o izvoru gledanja.</p>
+<p><b>Gledanje:</b> Za ovaj naslov nije dodan legalni videoizvor.</p>
+`;
+}catch(e){
+document.getElementById("detailContent").textContent="Detalji trenutno nisu dostupni.";
+}
+}
+
+function goBack(){
+document.getElementById("details").classList.add("hidden");
+document.getElementById("catalog").classList.remove("hidden");
+window.scrollTo(0,0);
+}
+
+document.getElementById("search").addEventListener("keydown",e=>{
+if(e.key==="Enter")loadCatalog();
+});
+</script>
+</body>
+</html>
+

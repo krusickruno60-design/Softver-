@@ -1,1 +1,59 @@
 
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CINEVERSE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b16;color:white;font-family:Arial,sans-serif}
+header{background:#171b30;padding:20px;text-align:center}
+h1{color:#ffcc45;font-size:34px;margin:5px}
+header p{color:#aaa;margin:5px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#111426}
+button{border:0;border-radius:8px;padding:11px 15px;background:#272d48;color:white;cursor:pointer}
+button.active,button:hover{background:#e5a900;color:#111}
+main{padding:15px}
+input{width:100%;padding:14px;border:1px solid #444;border-radius:10px;background:#171b30;color:white;font-size:16px}
+h2{color:#ffcc45}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.movie{background:#171b30;border-radius:12px;overflow:hidden}
+.poster{height:190px;background:linear-gradient(135deg,#293454,#111426);display:flex;align-items:center;justify-content:center;font-size:45px}
+.info{padding:10px}
+.info h3{font-size:15px;margin:3px 0 7px}
+.info p{font-size:12px;color:#bbb}
+.play{background:#e5a900;color:#111;width:100%;font-weight:bold}
+#player{display:none;background:#171b30;padding:12px;border-radius:12px;margin-top:18px}
+video{width:100%;background:black;border-radius:8px}
+footer{text-align:center;color:#888;padding:25px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎬 CINEVERSE</h1>
+<p>Filmovi i serije iz cijelog svijeta</p>
+</header>
+<nav>
+<button class="active" onclick="filter('Sve',this)">Sve</button>
+<button onclick="filter('Hrvatski film',this)">🇭🇷 Hrvatski filmovi</button>
+<button onclick="filter('Hrvatska serija',this)">🇭🇷 Hrvatske serije</button>
+<button onclick="filter('Film',this)">Filmovi</button>
+<button onclick="filter('Serija',this)">Serije</button>
+<button onclick="filter('Animirani',this)">Animirani</button>
+</nav>
+<main>
+<input id="search" placeholder="🔎 Traži film ili seriju..." oninput="draw()">
+<h2 id="heading">Svi filmovi i serije</h2>
+<div class="grid" id="grid"></div>
+<div id="player">
+<h2 id="playingTitle">Video player</h2>
+<video id="video" controls playsinline></video>
+<p id="videoMessage">Ovdje se mogu reproducirati legalni videozapisi.</p>
+<button onclick="closePlayer()">Zatvori player</button>
+</div>
+</main>
+<footer>CINEVERSE © 2026</footer>
+<script>
+  

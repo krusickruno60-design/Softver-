@@ -78,3 +78,72 @@ const titles=[
 ];
 let currentFilter="Sve";
   
+{title:"Čudesna šuma",type:"Hrvatski film",genre:"Animirani",year:1986,emoji:"🇭🇷"},
+{title:"Smogovci",type:"Hrvatska serija",genre:"Obiteljski",year:1982,emoji:"🇭🇷"},
+{title:"Bitange i princeze",type:"Hrvatska serija",genre:"Komedija",year:2005,emoji:"🇭🇷"},
+{title:"The Lion King",type:"Animirani",genre:"Avantura",year:1994,emoji:"🦁"},
+{title:"Toy Story",type:"Animirani",genre:"Obiteljski",year:1995,emoji:"🤠"},
+{title:"Finding Nemo",type:"Animirani",genre:"Avantura",year:2003,emoji:"🐠"},
+{title:"Shrek",type:"Animirani",genre:"Komedija",year:2001,emoji:"🟢"},
+{title:"Home Alone",type:"Film",genre:"Komedija",year:1990,emoji:"🏠"},
+{title:"Jurassic Park",type:"Film",genre:"Avantura",year:1993,emoji:"🦖"},
+{title:"Paddington",type:"Film",genre:"Obiteljski",year:2014,emoji:"🐻"},
+{title:"Wednesday",type:"Serija",genre:"Fantazija",year:2022,emoji:"🖤"},
+{title:"The Mandalorian",type:"Serija",genre:"Avantura",year:2019,emoji:"🚀"},
+{title:"Planet Earth",type:"Serija",genre:"Priroda",year:2006,emoji:"🌍"}
+];
+
+let currentFilter="Sve";
+
+function filter(value,button){
+currentFilter=value;
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+document.getElementById("heading").textContent=value==="Sve"?"Svi filmovi i serije":value;
+draw();
+}
+
+function draw(){
+const q=document.getElementById("search").value.toLowerCase();
+const list=titles.filter(t=>{
+const matchesFilter=currentFilter==="Sve"||
+t.type===currentFilter||
+(currentFilter==="Film"&&t.type==="Hrvatski film")||
+(currentFilter==="Serija"&&t.type==="Hrvatska serija")||
+t.genre===currentFilter;
+return matchesFilter&&t.title.toLowerCase().includes(q);
+});
+document.getElementById("grid").innerHTML=list.map((t,i)=>`
+<div class="movie">
+<div class="poster">${t.emoji}</div>
+<div class="info">
+<h3>${t.title}</h3>
+<p>${t.type} • ${t.year}</p>
+<p>${t.genre}</p>
+<button class="play" onclick="details('${t.title.replace(/'/g,"\\'")}')">DETALJI</button>
+</div>
+</div>`).join("");
+if(!list.length)document.getElementById("grid").innerHTML="<p>Nema rezultata.</p>";
+}
+
+function details(name){
+const t=titles.find(x=>x.title===name);
+document.getElementById("playingTitle").textContent=t.title;
+document.getElementById("videoMessage").textContent=
+"Za ovaj naslov još nije dodan legalni videozapis.";
+document.getElementById("player").style.display="block";
+document.getElementById("video").removeAttribute("src");
+document.getElementById("player").scrollIntoView({behavior:"smooth"});
+}
+
+function closePlayer(){
+document.getElementById("video").pause();
+document.getElementById("player").style.display="none";
+}
+
+draw();
+</script>
+</body>
+</html>
+
+  
